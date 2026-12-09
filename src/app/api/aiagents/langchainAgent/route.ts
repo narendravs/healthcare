@@ -181,7 +181,7 @@ export async function POST(req: NextRequest) {
 
     const result = await executeAgentQuery(query, sessionId, targetLanguage);
 
-    return NextResponse.json(agentResult, { status: 200 });
+    return NextResponse.json(result, { status: 200 });
   } catch (error) {
     console.error("Agent execution error:", error);
 
