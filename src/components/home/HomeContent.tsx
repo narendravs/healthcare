@@ -171,15 +171,18 @@ const HomeContent = () => {
               />
               <span className="hidden text-2xl font-bold sm:block">Hospital Management System</span>
             </div>
-            <Image
-              src="/assets/icons/phone.svg"
-              width={40}
-              height={10}
-              alt="phone"
-              title="Call to schedule an appointment"
-              onClick={handlePhoneCall}
-              className="ml-auto h-10 cursor-pointer rounded-full bg-green-500 p-2"
-            />
+            <div className="flex flex-row items-center gap-5">
+              <Image
+                src="/assets/icons/phone.svg"
+                width={40}
+                height={10}
+                alt="phone"
+                title="Call to schedule an appointment"
+                onClick={handlePhoneCall}
+                className="ml-auto h-10 cursor-pointer rounded-full bg-green-500 p-2"
+              />
+              <span className="text-1xl font-bold text-black">Phone Call: +17019354101</span>
+            </div>
           </div>
 
           <PatientForm />
