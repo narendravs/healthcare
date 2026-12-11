@@ -133,7 +133,7 @@ const HomeContent = () => {
   };
 
   return (
-    <div className="flex min-h-screen flex-row">
+    <div className="flex min-h-screen flex-row md:h-screen md:overflow-hidden">
       {isAdmin && <PasskeyModal />}
 
       {/* 📞 LIVEKIT VOICE CALL OVERLAY */}
@@ -158,7 +158,7 @@ const HomeContent = () => {
         </>
       )}
 
-      <section className="remove-scrollbar container w-full">
+      <section className="remove-scrollbar container w-full justify-between overflow-y-auto md:h-full md:w-full">
         <div className="ml-0 flex flex-col gap-0">
           <div className="rounded-1 flex w-full flex-row items-center gap-5 bg-blue-300 p-4">
             <div className="flex items-center gap-5">
@@ -177,7 +177,7 @@ const HomeContent = () => {
                 width={40}
                 height={10}
                 alt="phone"
-                title="Call to schedule an appointment"
+                title="Start live browser voice call (WebRTC)"
                 onClick={handlePhoneCall}
                 className="ml-auto h-10 cursor-pointer rounded-full bg-green-500 p-2"
               />
