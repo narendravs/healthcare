@@ -16,6 +16,25 @@ const extractorLlm = new ChatGroq({
   temperature: 0,
 });
 
+const DEFAULT_DOCUMENT_SUMMARY =
+  "Confirmed outpatient consultation generated automatically upon appointment creation.";
+
+const DEFAULT_TERMS_AND_CONDITIONS = [
+  "1. Please review the patient appointment details and prepare at least 10 minutes prior to the scheduled time.",
+  "2. Any rescheduling or cancellation should be logged in the hospital management system promptly.",
+  "3. Patient records and appointment details are confidential and governed by hospital privacy policies.",
+].join("\n");
+
+interface ExtractedAppointmentFields {
+  patientName: string;
+  patientId: string;
+  doctorName: string;
+  doctorEmail: string;
+  doctorPhone: string;
+  appointmentTime: string;
+  reason: string;
+}
+
 // Post-Booking Agent: builds Excel + Word docs, emails doctor, and sends SMS + WhatsApp
 export async function postBookingAgentWithEmailExcelWord(messages: any[]) {
   const lastToolMessage = [...messages]
@@ -36,9 +55,7 @@ Return ONLY valid JSON (no markdown fences) with keys:
   "doctorEmail": string,
   "doctorPhone": string,
   "appointmentTime": string,
-  "reason": string,
-  "documentSummary": string,
-  "termsAndConditions": string
+  "reason": string  
 }
 
 Tool Result:
@@ -56,22 +73,28 @@ ${toolContent}`;
       .replace(/```$/i, "")
       .trim();
 
-    const parsed = JSON.parse(rawJson) as AppointmentPayload;
+    const extracted = JSON.parse(rawJson) as ExtractedAppointmentFields;
 
-    const excelBuffer = generateAppointmentExcel(parsed);
-    const wordBuffer = await generateSummaryWordDoc(parsed);
+    const appointmentPayload: ExtractedAppointmentFields = {
+      ...extracted,
+      documentSummary: DEFAULT_DOCUMENT_SUMMARY,
+      termsAndConditions: DEFAULT_TERMS_AND_CONDITIONS,
+    };
+
+    const excelBuffer = generateAppointmentExcel(appointmentPayload);
+    const wordBuffer = await generateSummaryWordDoc(appointmentPayload);
 
     const contactPayload: NotificationContactPayload = {
-      doctorName: parsed.doctorName,
-      doctorPhone: parsed.doctorPhone,
-      patientName: parsed.patientName,
-      appointmentTime: parsed.appointmentTime,
-      reason: parsed.reason,
-      summaryText: parsed.documentSummary,
+      doctorName: appointmentPayload.doctorName,
+      doctorPhone: appointmentPayload.doctorPhone,
+      patientName: appointmentPayload.patientName,
+      appointmentTime: appointmentPayload.appointmentTime,
+      reason: appointmentPayload.reason,
+      summaryText: appointmentPayload.documentSummary,
     };
 
     const results = await Promise.allSettled([
-      sendDoctorEmailWithAttachments(parsed, excelBuffer, wordBuffer),
+      sendDoctorEmailWithAttachments(appointmentPayload, excelBuffer, wordBuffer),
       sendDoctorMobileSms(contactPayload),
       sendDoctorWhatsApp(contactPayload),
     ]);
@@ -85,7 +108,7 @@ ${toolContent}`;
     return {
       messages: [
         new AIMessage({
-          content: `Appointment confirmed. I have emailed Dr. ${parsed.doctorName} with the Excel schedule and Word summary, and sent them an SMS and WhatsApp message.`,
+          content: `Appointment confirmed. I have emailed Dr. ${appointmentPayload.doctorName} with the Excel schedule and Word summary, and sent them an SMS and WhatsApp message.`,
         }),
       ],
     };
