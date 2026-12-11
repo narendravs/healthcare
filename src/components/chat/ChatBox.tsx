@@ -471,44 +471,46 @@ const ChatBox = ({ onClose, type, sessionId }: ChatBoxProps) => {
         </CardContent>
         <CardFooter className="flex border-t p-3 dark:border-gray-700">
           <form onSubmit={handleSubmit} className="flex w-full flex-col gap-2">
-            <Select
-              onValueChange={(value: any) =>
-                setDataType(value as "database" | "documents" | "apicall" | "tts_stt")
-              }
-              value={dataType}
-            >
-              <SelectTrigger className="opacity-50">
-                <SelectValue placeholder="Select data source" className="opacity-50" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="database" className="opacity-50">
-                  Database
-                </SelectItem>
-                <SelectItem value="documents" className="opacity-50">
-                  Documents
-                </SelectItem>
-                <SelectItem value="apicall" className="opacity-50">
-                  API Call
-                </SelectItem>
-                <SelectItem value="tts_stt" className="opacity-50">
-                  TTS/STT
-                </SelectItem>
-              </SelectContent>
-            </Select>
-
-            {/* 🟢 Sub-source Dropdown (Renders conditionally when mode is TTS/STT) */}
-            {dataType === "tts_stt" && (
-              <Select value={voiceSubSource} onValueChange={(val: any) => setVoiceSubSource(val)}>
-                <SelectTrigger className="bg-muted/40 h-8 text-xs">
-                  <SelectValue placeholder="Target Voice Source" />
+            <div className="flex w-full justify-between">
+              <Select
+                onValueChange={(value: any) =>
+                  setDataType(value as "database" | "documents" | "apicall" | "tts_stt")
+                }
+                value={dataType}
+              >
+                <SelectTrigger className="opacity-50">
+                  <SelectValue placeholder="Select data source" className="opacity-50" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="documents">📄 Documents </SelectItem>
-                  <SelectItem value="database">🗄️ Database </SelectItem>
-                  <SelectItem value="apicall">🤖 API Call (Scheduling appointment)</SelectItem>
+                  <SelectItem value="database" className="opacity-50">
+                    Database
+                  </SelectItem>
+                  <SelectItem value="documents" className="opacity-50">
+                    Documents
+                  </SelectItem>
+                  <SelectItem value="apicall" className="opacity-50">
+                    API Call
+                  </SelectItem>
+                  <SelectItem value="tts_stt" className="opacity-50">
+                    TTS/STT
+                  </SelectItem>
                 </SelectContent>
               </Select>
-            )}
+
+              {/* 🟢 Sub-source Dropdown (Renders conditionally when mode is TTS/STT) */}
+              {dataType === "tts_stt" && (
+                <Select value={voiceSubSource} onValueChange={(val: any) => setVoiceSubSource(val)}>
+                  <SelectTrigger className="bg-muted/40 h-8 text-xs">
+                    <SelectValue placeholder="Target Voice Source" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="documents">📄 Documents </SelectItem>
+                    <SelectItem value="database">🗄️ Database </SelectItem>
+                    <SelectItem value="apicall">🤖 API Call</SelectItem>
+                  </SelectContent>
+                </Select>
+              )}
+            </div>
             {/* Input controls based on selection */}
             {dataType === "tts_stt" ? (
               <div className="relative flex w-full items-center">
